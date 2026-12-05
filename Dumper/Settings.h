@@ -26,6 +26,12 @@ namespace Settings
 		/* Whether to unload the dumper after generation instead of waiting for F6. */
 		inline bool bShouldAutoUnload = false;
 
+		/* Freeze every other thread of the game while the SDK is written. The game keeps running otherwise and can crash (or GC objects) mid-dump. */
+		inline bool bSuspendGameThreads = true;
+
+		/* Append UKismetSystemLibrary::GetProjectVersion (the game's own version, e.g. ARK 98.24) to the dump folder name. */
+		inline bool bAppendProjectVersion = true;
+
 		void Load();
 		void DelayDumperStart();
 	};

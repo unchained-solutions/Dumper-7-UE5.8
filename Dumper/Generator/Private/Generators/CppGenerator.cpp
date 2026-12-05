@@ -11,6 +11,8 @@
 
 #include "../Settings.h"
 
+extern FILE* g_LogFile;
+
 constexpr std::string GetTypeFromSize(uint8 Size, bool bIsSigned = false)
 {
 	switch (Size)
@@ -1968,11 +1970,19 @@ void CppGenerator::Generate()
 	GenerateBasicFiles(BasicHpp, BasicCpp, (Settings::Debug::bGenerateAssertionFile ? DebugAssertions : BasicHpp));
 
 
+	int32 NumGeneratedPackages = 0;
+
 	// Generates all packages and writes them to files
 	for (PackageInfoHandle Package : PackageManager::IterateOverPackageInfos())
 	{
 		if (Package.IsEmpty())
 			continue;
+
+		/* Progress goes to the debug log so a run that dies mid-way shows where it stopped; the console only gets a line every 500 packages. */
+		++NumGeneratedPackages;
+		if (g_LogFile) { fprintf(g_LogFile, "[CppGenerator] package %d: %s\n", NumGeneratedPackages, Package.GetName().c_str()); fflush(g_LogFile); }
+		if ((NumGeneratedPackages % 500) == 0)
+			std::cerr << std::dec << "  [CppGenerator] " << NumGeneratedPackages << " packages written...\n" << std::hex;
 
 		const std::string FileName = Settings::CppGenerator::FilePrefix + Package.GetName();
 		const std::u8string U8FileName = reinterpret_cast<const std::u8string&>(FileName);

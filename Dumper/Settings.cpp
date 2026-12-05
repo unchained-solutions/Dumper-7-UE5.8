@@ -204,6 +204,8 @@ void Settings::Config::Load()
 	}
 
 	bShouldAutoUnload = GetPrivateProfileIntA("Settings", "ShouldAutoUnload", bShouldAutoUnload, ConfigPath) != 0;
+	bSuspendGameThreads = GetPrivateProfileIntA("Settings", "SuspendGameThreads", bSuspendGameThreads, ConfigPath) != 0;
+	bAppendProjectVersion = GetPrivateProfileIntA("Settings", "AppendProjectVersion", bAppendProjectVersion, ConfigPath) != 0;
 	Settings::Debug::bExecuteSDKTestScript = GetPrivateProfileIntA("Settings", "ExecuteSDKTestScript", Settings::Debug::bExecuteSDKTestScript, ConfigPath) != 0;
 
 	char LogFilePath[256] = {};

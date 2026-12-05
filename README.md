@@ -54,7 +54,19 @@ Create `Dumper-7.ini` next to the game executable, or at `C:\Dumper-7\Dumper-7.i
 SleepTimeout=5
 SDKGenerationPath=C:/Dumper-7
 ShouldAutoUnload=false
+; Freeze all other game threads while the SDK is written (default on, see below)
+SuspendGameThreads=true
+; Append the project version (KismetSystemLibrary::GetProjectVersion, if the game exposes it) to the folder name
+AppendProjectVersion=true
 ```
+
+### Game crashing mid-dump
+
+The game keeps running while the SDK is written. Since ARK: Survival Ascended v98 the client dies at the main menu with an Unreal `GPU Crash dump Triggered` (crash type `GPUCrash`, raised on the `RHIInterruptThread`) roughly 30 seconds after start, with or without the dumper loaded. A dump that is still running at that point is cut off: half-written `_classes.hpp` files, no `Mappings`/`IDAMappings` folders.
+
+With `SuspendGameThreads=true` (default) the dumper freezes every other thread of the process for the duration of the generation and resumes them afterwards, so neither the crash nor garbage collection can interrupt the dump. The game window appears frozen meanwhile. Should the dumper itself fail while the threads are suspended, the game stays frozen and has to be killed; set `SuspendGameThreads=0` to get the old behaviour.
+
+Progress is written per package to `Dumper7_debug.log` next to the game executable, so a run that stops early shows where it stopped.
 
 ### Manual Overrides
 

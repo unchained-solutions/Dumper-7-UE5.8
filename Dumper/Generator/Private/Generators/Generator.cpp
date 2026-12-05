@@ -115,6 +115,20 @@ void FetchGameNameAndVersion()
 		}
 	}
 
+	/* The engine string only carries the P4 branch label (ARK: "Rel-1.97"); the game's own version (ARK shows 98.x in-game) is the project version, when the build exposes it. */
+	if (Settings::Config::bAppendProjectVersion && Kismet)
+	{
+		if (UEFunction GetProjectVersion = Kismet.GetFunction("KismetSystemLibrary", "GetProjectVersion"))
+		{
+			FString Version;
+			Kismet.ProcessEvent(GetProjectVersion, &Version);
+			const std::string ProjectVersion = Version.ToString();
+
+			if (!ProjectVersion.empty() && Settings::Generator::GameVersion.find(ProjectVersion) == std::string::npos)
+				Settings::Generator::GameVersion += ("-v" + ProjectVersion);
+		}
+	}
+
 	if (Settings::Generator::GameName.empty() && Kismet)
 	{
 		if (UEFunction GetGameName = Kismet.GetFunction("KismetSystemLibrary", "GetGameName"))
